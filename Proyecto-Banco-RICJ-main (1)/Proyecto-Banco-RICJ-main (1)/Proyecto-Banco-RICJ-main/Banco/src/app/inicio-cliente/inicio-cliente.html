@@ -1,0 +1,205 @@
+<div class="container" *ngIf="cliente">
+
+  <header class="header">
+    <h1>🏦 InnovaBank</h1>
+    <div class="user-info">
+      <div class="avatar">{{ cliente.nombre.charAt(0) }}{{ cliente.apellido_paterno.charAt(0) }}</div>
+      <div class="user-details">
+        <h3>{{ cliente.nombre }} {{ cliente.apellido_paterno }}</h3>
+        <p>{{ cliente.rol }}</p>
+      </div>
+      <button class="logout-btn" (click)="logout()">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <div *ngIf="oferta" class="oferta-banner">
+    <div class="oferta-icono">🎉</div>
+    <div class="oferta-texto">
+      <strong>¡Felicidades, {{ cliente?.nombre }}!</strong>
+      <p>
+        Tienes un credito pre-aprobado por 
+        <strong>${{ oferta.monto | number:'1.2-2' }} MXN</strong> 
+        a {{ oferta.plazo_meses }} meses con una tasa preferencial.
+      </p>
+    </div>
+    <div class="oferta-acciones">
+      <button (click)="aceptarOferta()" class="btn-aceptar">¡Lo quiero!</button>
+      <button (click)="rechazarOferta()" class="btn-rechazar">No, gracias</button>
+    </div>
+  </div>
+
+  <div class="balance-section">
+    <div class="main-balance">
+      <h2>Saldo Total</h2>
+      <div class="balance-amount">{{ saldoTotal | currency }}</div>
+      <p class="balance-currency">MXN</p>
+    </div>
+    <div class="all-actions">
+       <button class="action-btn" (click)="transfer()">
+        <span class="action-icon">💸</span> Transferir
+      </button>
+      <button class="action-btn" (click)="payBills()">
+        <span class="action-icon">🧾</span> Pagar Tarjeta
+      </button>
+      <button class="action-btn" (click)="deposit()">
+        <span class="action-icon">💰</span> Depositar
+      </button>
+      <button class="action-btn" (click)="withdraw()">
+        <span class="action-icon">🏧</span> Retirar
+      </button>
+      <button class="action-btn" (click)="payServices()">
+        <span class="action-icon">🧾</span> Servicios
+      </button>
+      <button class="action-btn" (click)="requestLoan()">
+        <span class="action-icon">💰</span> Préstamo
+      </button>
+      <button class="action-btn" (click)="openAccount()">
+        <span class="action-icon">📄</span> Nueva Cuenta
+      </button>
+      <button class="action-btn" (click)="requestCard()">
+        <span class="action-icon">💳</span> Tarjeta
+      </button>
+      <button class="action-btn" (click)="investments()">
+        <span class="action-icon">📈</span> Inversiones
+      </button>
+    </div>
+  </div>
+
+  <div class="accounts-grid">
+    <div class="account-card" [class.primary]="cuenta.descripcion_tipo === 'Cuenta de Ahorro'" [class.credit]="cuenta.descripcion_tipo === 'Tarjeta de Crédito'" *ngFor="let cuenta of cuentas">
+      <div class="account-header">
+        <h3>{{ cuenta.descripcion_tipo }}</h3>
+        <span class="account-number">{{ cuenta.numero_cuenta }}</span>
+      </div>
+      <div class="account-balance">{{ cuenta.saldo | currency }}</div>
+      <div class="credit-limit" *ngIf="cuenta.tarjeta?.limite_credito">
+        Límite: {{ cuenta.tarjeta?.limite_credito | currency }}
+      </div>
+      <div class="account-actions">
+        <button (click)="viewDetails(cuenta.descripcion_tipo)">Ver Detalles</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="left-panel">
+      <div class="panel">
+        <h2>📊 Mis Movimientos</h2>
+        <div class="filters">
+          <select class="filter-select" (change)="onFilterChange($event)">
+            <option value="all">Todos los movimientos</option>
+            <option value="income">Ingresos</option>
+            <option value="expense">Gastos</option>
+            <option value="transfer">Transferencias</option>
+          </select>
+        </div>
+        <div class="transactions-list" id="transactionsList">
+          <div class="transaction-item" *ngFor="let movimiento of movimientos" [class.income]="movimiento.monto > 0" [class.expense]="movimiento.monto < 0">
+            <div class="transaction-icon">
+                <span *ngIf="movimiento.monto > 0">💰</span>
+                <span *ngIf="movimiento.monto < 0">🛒</span>
+            </div>
+            <div class="transaction-details">
+              <h4>{{ movimiento.tipo }}</h4>
+              <p>{{ movimiento.descripcion }}</p>
+              <small>{{ movimiento.fecha_movimiento | date: 'medium' }}</small> 
+            </div>
+            <div class="transaction-amount" [class.positive]="movimiento.monto > 0" [class.negative]="movimiento.monto < 0">
+              {{ movimiento.monto | currency }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      
+      <div class="panel">
+        <h2>💳 Mis Tarjetas</h2>
+        <div class="cards-container">
+          
+          <ng-container *ngFor="let cuenta of cuentas">
+            <div class="mini-card card-blue" *ngIf="cuenta.tarjeta && (cuenta.tarjeta.tipo === 'Debito' || cuenta.tarjeta.tipo === 'Débito')">
+              <div class="mini-card-top">
+                <span class="bank-label">InnovaBank</span>
+                <span class="card-type-label">DÉBITO</span>
+              </div>
+              <div class="mini-card-chip">
+                <div class="chip-part"></div>
+              </div>
+              <div class="mini-card-number">
+                **** **** **** {{ cuenta.tarjeta.numero_tarjeta | slice:-4 }}
+              </div>
+              <div class="mini-card-bottom">
+                <div class="info-block">
+                  <label>TITULAR</label>
+                  <span>{{ cliente?.nombre | uppercase }} {{ cliente?.apellido_paterno | uppercase }}</span>
+                </div>
+                <div class="info-block right">
+                  <label>VENCE</label>
+                  <span>{{ cuenta.tarjeta.fecha_vencimiento | date:'MM/yy' }}</span>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <ng-container *ngFor="let cuenta of cuentas">
+            <div class="mini-card card-dark" *ngIf="cuenta.tarjeta && (cuenta.tarjeta.tipo === 'Credito' || cuenta.tarjeta.tipo === 'Crédito')">
+              <div class="mini-card-top">
+                <span class="bank-label">InnovaBank</span>
+                <span class="card-type-label">CRÉDITO</span>
+              </div>
+              <div class="mini-card-chip">
+                <div class="chip-part"></div>
+              </div>
+              <div class="mini-card-number">
+                **** **** **** {{ cuenta.tarjeta.numero_tarjeta | slice:-4 }}
+              </div>
+              <div class="mini-card-bottom">
+                <div class="info-block">
+                  <label>TITULAR</label>
+                  <span>{{ cliente?.nombre | uppercase }} {{ cliente?.apellido_paterno | uppercase }}</span>
+                </div>
+                <div class="info-block right">
+                  <label>VENCE</label>
+                  <span>{{ cuenta.tarjeta.fecha_vencimiento | date:'MM/yy' }}</span>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <div *ngIf="cuentas.length === 0" style="text-align: center; color: #888; padding: 10px;">
+            Sin tarjetas activas.
+          </div>
+
+        </div>
+      </div>
+      <div class="panel">
+        <h2>📈 Resumen Financiero</h2>
+        <div class="financial-summary">
+          <div class="summary-item">
+            <div class="summary-icon income-icon">📈</div>
+            <div class="summary-details">
+              <h4>Ingresos del Mes</h4>
+              <div class="summary-amount positive">{{ ingresosMes | currency }}</div>
+            </div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-icon expense-icon">📉</div>
+            <div class="summary-details">
+              <h4>Gastos del Mes</h4>
+              <div class="summary-amount negative">{{ gastosMes | currency }}</div>
+            </div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-icon savings-icon">💰</div>
+            <div class="summary-details">
+              <h4>Ahorro del Mes</h4>
+              <div class="summary-amount savings">{{ ahorroMes | currency }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

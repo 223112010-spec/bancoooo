@@ -1,0 +1,66 @@
+/* Base */
+html, body { height: 100%; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; overflow: hidden; }
+.login-container { display: flex; width: 100vw; height: 100vh; background-color: #5b9bd5; }
+
+/* Panel Izquierdo */
+.login-left-panel {
+  flex: 1.2;
+  background-color: #5b9bd5; /* Azul InnovaBank */
+  display: flex; flex-direction: column; justify-content: center;
+  padding-left: 8%; position: relative; z-index: 1;
+}
+
+.welcome-content h1 { font-size: 3.5rem; color: #fff; font-weight: 700; line-height: 1.1; margin-bottom: 20px; text-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.tagline { font-size: 1.2rem; color: #fff; opacity: 0.95; margin-bottom: 40px; }
+.register-link-container { font-size: 1rem; color: #fff; }
+.link-crear { color: #e1f5fe; font-weight: 700; text-decoration: none; margin-left: 5px; border-bottom: 2px solid transparent; transition: 0.3s; }
+.link-crear:hover { color: #fff; border-bottom-color: #fff; }
+
+/* Panel Derecho */
+.login-right-panel {
+  flex: 1;
+  background-color: #4a80b0; /* Azul más oscuro contraste */
+  display: flex; justify-content: center; align-items: center;
+  position: relative;
+  /* Corte Diagonal */
+  clip-path: polygon(12vh 0, 100% 0, 100% 100%, 0% 100%);
+  margin-left: -80px; z-index: 2;
+}
+
+.login-form-wrapper { width: 100%; max-width: 380px; padding-left: 80px; }
+
+.brand-header { display: flex; align-items: center; margin-bottom: 30px; color: #fff; }
+.logo-icon { font-size: 2rem; margin-right: 15px; background: rgba(255,255,255,0.15); padding: 5px 10px; border-radius: 6px; }
+.logo-texts h2 { margin: 0; font-size: 1.4rem; letter-spacing: 1px; }
+.logo-texts span { font-size: 0.7rem; opacity: 0.8; letter-spacing: 2px; display: block; }
+
+/* Inputs y Formulario */
+.step-desc { color: #e1f5fe; margin-bottom: 20px; font-size: 0.95rem; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; color: #fff; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
+.form-group input {
+  width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 4px;
+  color: #fff; font-size: 1rem; outline: none; transition: 0.3s;
+}
+.form-group input:focus { background: rgba(255, 255, 255, 0.2); border-color: #fff; }
+
+.btn-submit {
+  width: 100%; padding: 15px; background-color: #e0e0e0; color: #333;
+  border: none; border-radius: 4px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+}
+.btn-submit:hover { background-color: #fff; transform: translateY(-2px); }
+.btn-submit:disabled { opacity: 0.7; cursor: wait; }
+
+.back-link { color: #b3e5fc; text-align: center; margin-top: 15px; cursor: pointer; text-decoration: underline; font-size: 0.9rem; }
+
+.error-box { background: rgba(255, 235, 238, 0.9); color: #c62828; padding: 10px; border-radius: 4px; margin-top: 20px; text-align: center; border-left: 4px solid #c62828;}
+.success-box { background: rgba(232, 245, 233, 0.9); color: #2e7d32; padding: 10px; border-radius: 4px; margin-top: 20px; text-align: center; border-left: 4px solid #2e7d32;}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .login-container { flex-direction: column; background-color: #4a80b0; }
+  .login-left-panel { flex: 0.3; padding: 20px; text-align: center; align-items: center;}
+  .login-right-panel { clip-path: none; margin-left: 0; width: 100%; border-radius: 20px 20px 0 0; align-items: flex-start; }
+  .login-form-wrapper { padding: 30px; }
+}

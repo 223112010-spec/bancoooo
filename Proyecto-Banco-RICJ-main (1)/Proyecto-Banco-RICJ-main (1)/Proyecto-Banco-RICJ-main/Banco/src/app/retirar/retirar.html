@@ -1,0 +1,141 @@
+<div class="container">
+  <header class="header">
+    <h1>🏧 Retirar Dinero</h1>
+    <button class="logout-btn" (click)="logout()">Volver</button>
+  </header>
+
+  <div class="withdraw-container">
+    <div class="withdraw-card">
+      <h2>Retiro de Efectivo</h2>
+      
+      <div class="form-section">
+        <label>Seleccionar Cuenta</label>
+        <select [(ngModel)]="selectedAccount" (change)="onAccountChange()">
+          <option [ngValue]="null">-- Seleccionar --</option>
+          <option *ngFor="let acc of withdrawAccounts" [ngValue]="acc">
+            {{ acc.descripcion_tipo }} - {{ acc.numero_cuenta }} - Saldo: ${{ acc.saldo | number:'1.2-2' }}
+          </option>
+        </select>
+      </div>
+
+      <div *ngIf="selectedAccount" class="account-info">
+        <div class="info-item">
+          <span>Saldo Disponible:</span>
+          <span class="amount">${{ selectedAccount.saldo | number:'1.2-2' }}</span>
+        </div>
+        <div class="info-item">
+          <span>Límite Diario:</span>
+          <span>${{ selectedAccount.dailyLimit | number:'1.2-2' }}</span>
+        </div>
+        <div class="info-item">
+          <span>Retirado Hoy:</span>
+          <span class="withdrawn">${{ todayWithdrawn | number:'1.2-2' }}</span>
+        </div>
+        <div class="info-item">
+          <span>Disponible para Retirar:</span>
+          <span class="available">${{ availableToWithdraw | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label>Método de Retiro</label>
+        <div class="method-options">
+          <label class="radio-option">
+            <input 
+              type="radio" 
+              name="withdrawMethod" 
+              value="atm" 
+              [(ngModel)]="withdrawMethod"
+              (change)="calculateFee()"
+            >
+            <span>🏧 Cajero Automático (Comisión $10)</span>
+          </label>
+          <label class="radio-option">
+            <input 
+              type="radio" 
+              name="withdrawMethod" 
+              value="branch" 
+              [(ngModel)]="withdrawMethod"
+              (change)="calculateFee()"
+            >
+            <span>🏦 Sucursal Bancaria (Sin comisión)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label>Monto a Retirar (MXN)</label>
+        <input 
+          type="number" 
+          [(ngModel)]="withdrawAmount" 
+          placeholder="0.00"
+          (input)="validateAmount()"
+          min="0"
+          [step]="withdrawMethod === 'atm' ? 100 : 0.01"
+        >
+        <small class="available-balance" *ngIf="withdrawMethod === 'atm'">
+          Mínimo $100. Los cajeros dispensan billetes de $100, $200 y $500
+        </small>
+        <small class="available-balance" *ngIf="withdrawMethod === 'branch'">
+          En sucursal puedes retirar cualquier monto desde $0.01
+        </small>
+      </div>
+
+      <div *ngIf="withdrawMethod === 'atm'" class="form-section">
+        <label>Ubicación del Cajero (Opcional)</label>
+        <select [(ngModel)]="atmLocation">
+          <option value="">-- Seleccionar ubicación --</option>
+          <option value="centro">Centro Comercial - Naucalpan Centro</option>
+          <option value="plaza">Plaza Satélite</option>
+          <option value="universidad">Ciudad Universitaria</option>
+          <option value="aeropuerto">Aeropuerto Internacional</option>
+        </select>
+        <small>Selecciona el cajero más cercano (opcional)</small>
+      </div>
+
+      <div *ngIf="amountError" class="error-message">
+        ⚠️ {{ amountError }}
+      </div>
+
+      <div class="info-box">
+        <h4>ℹ️ Información importante:</h4>
+        <ul>
+          <li><strong>Cajero automático:</strong> Comisión de $10.00 por operación</li>
+          <li><strong>Sucursal bancaria:</strong> Sin comisión</li>
+          <li><strong>Horario cajeros:</strong> 24 horas, 7 días a la semana</li>
+          <li><strong>Horario sucursales:</strong> Lunes a Viernes 9:00 AM - 5:00 PM</li>
+          <li><strong>Límite diario:</strong> ${{ selectedAccount?.dailyLimit | number:'1.2-2' }} por cuenta</li>
+        </ul>
+      </div>
+
+      <div class="resume-section">
+        <h3>Resumen del Retiro</h3>
+        <div class="resume-item">
+          <span>Monto a Retirar:</span>
+          <span>${{ withdrawAmount | number:'1.2-2' }}</span>
+        </div>
+        <div class="resume-item">
+          <span>Comisión ({{ withdrawMethod === 'atm' ? 'Cajero' : 'Sucursal' }}):</span>
+          <span>${{ withdrawFee | number:'1.2-2' }}</span>
+        </div>
+        <div class="resume-item total">
+          <span>Total Debitado:</span>
+          <span>${{ (withdrawAmount + withdrawFee) | number:'1.2-2' }}</span>
+        </div>
+        <div class="resume-item" *ngIf="selectedAccount && withdrawAmount > 0">
+          <span>Nuevo Saldo:</span>
+          <span>${{ (selectedAccount.saldo - withdrawAmount - withdrawFee) | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <button 
+        class="confirm-btn" 
+        (click)="confirmWithdraw()"
+        [disabled]="!canWithdraw()"
+      >
+        Confirmar Retiro
+      </button>
+      <button class="cancel-btn" (click)="goBack()">Cancelar</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,156 @@
+<div class="container">
+  <header class="header">
+    <h1>💰 Depositar Dinero</h1>
+    <button class="logout-btn" (click)="logout()">Volver</button>
+  </header>
+
+  <div class="deposit-container">
+    <div class="deposit-card">
+      <h2>Realizar Depósito</h2>
+      
+      <div class="form-section">
+        <label>Seleccionar Cuenta Destino</label>
+        <select [(ngModel)]="selectedAccount" (change)="onAccountChange()">
+          <option [ngValue]="null">-- Seleccionar --</option>
+          <option *ngFor="let acc of depositAccounts" [ngValue]="acc">
+            {{ acc.descripcion_tipo }} - {{ acc.numero_cuenta }}
+          </option>
+        </select>
+      </div>
+
+      <div *ngIf="selectedAccount" class="account-info">
+        <div class="info-item">
+          <span>Cuenta:</span>
+          <span>{{ selectedAccount.descripcion_tipo }}</span>
+        </div>
+        <div class="info-item">
+          <span>Número de Cuenta:</span>
+          <span>{{ selectedAccount.numero_cuenta }}</span>
+        </div>
+        <div class="info-item">
+          <span>Saldo Actual:</span>
+          <span class="amount">${{ selectedAccount.saldo | number:'1.2-2' }}</span>
+        </div>
+        <div class="info-item">
+          <span>Nuevo Saldo:</span>
+          <span class="amount positive">${{ (selectedAccount.saldo + depositAmount - depositFee) | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label>Método de Depósito</label>
+        <div class="method-options">
+          <label class="radio-option">
+            <input 
+              type="radio" 
+              name="depositMethod" 
+              value="bank" 
+              [(ngModel)]="depositMethod"
+              (change)="calculateFee()"
+            >
+            <span>🏦 Transferencia Bancaria</span>
+          </label>
+          <label class="radio-option">
+            <input 
+              type="radio" 
+              name="depositMethod" 
+              value="cash" 
+              [(ngModel)]="depositMethod"
+              (change)="calculateFee()"
+            >
+            <span>💵 Efectivo en Sucursal</span>
+          </label>
+          <label class="radio-option">
+            <input 
+              type="radio" 
+              name="depositMethod" 
+              value="check" 
+              [(ngModel)]="depositMethod"
+              (change)="calculateFee()"
+            >
+            <span>📄 Cheque</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label>Monto a Depositar (MXN)</label>
+        <input 
+          type="number" 
+          [(ngModel)]="depositAmount" 
+          placeholder="0.00"
+          (input)="validateAmount()"
+          min="0"
+          step="0.01"
+          max="999999.99"
+        >
+        <small class="available-balance">
+          Monto máximo: $999,999.99
+        </small>
+      </div>
+
+      <div *ngIf="depositMethod !== 'bank'" class="form-section">
+        <label>Número de Referencia</label>
+        <input 
+          type="text" 
+          [(ngModel)]="referenceNumber" 
+          placeholder="Se generará automáticamente"
+          readonly
+        >
+        <button class="generate-ref-btn" (click)="generateReference()" *ngIf="!referenceNumber">
+          Generar Referencia
+        </button>
+        <small *ngIf="referenceNumber">Referencia generada: {{ referenceNumber }}</small>
+      </div>
+
+      <div class="form-section">
+        <label>Descripción (Opcional)</label>
+        <textarea 
+          [(ngModel)]="description" 
+          placeholder="Describe el motivo del depósito"
+          rows="3"
+          maxlength="140"
+        ></textarea>
+        <small>{{ description.length }}/140</small>
+      </div>
+
+      <div *ngIf="amountError" class="error-message">
+        ⚠️ {{ amountError }}
+      </div>
+
+      <div class="info-box">
+        <h4>ℹ️ Información sobre comisiones:</h4>
+        <ul>
+          <li>Transferencia bancaria: <strong>Sin comisión</strong></li>
+          <li>Efectivo en sucursal: <strong>1%</strong> (mínimo $10.00)</li>
+          <li>Depósito por cheque: <strong>$25.00</strong> fijos</li>
+        </ul>
+      </div>
+
+      <div class="resume-section">
+        <h3>Resumen del Depósito</h3>
+        <div class="resume-item">
+          <span>Monto a Depositar:</span>
+          <span>${{ depositAmount | number:'1.2-2' }}</span>
+        </div>
+        <div class="resume-item">
+          <span>Comisión ({{ depositMethod === 'bank' ? 'Sin cargo' : depositMethod === 'cash' ? '1%' : 'Fija' }}):</span>
+          <span>${{ depositFee | number:'1.2-2' }}</span>
+        </div>
+        <div class="resume-item total">
+          <span>Total a Recibir:</span>
+          <span>${{ (depositAmount - depositFee) | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <button 
+        class="confirm-btn" 
+        (click)="confirmDeposit()"
+        [disabled]="!canDeposit()"
+      >
+        Confirmar Depósito
+      </button>
+      <button class="cancel-btn" (click)="goBack()">Cancelar</button>
+    </div>
+  </div>
+</div>

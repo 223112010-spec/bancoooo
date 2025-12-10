@@ -1,0 +1,162 @@
+<div class="container">
+  <header class="header">
+    <h1>💸 Transferencia</h1>
+    <button class="logout-btn" (click)="logout()">Volver</button>
+  </header>
+
+  <div class="transfer-container">
+    <div class="transfer-card">
+      <h2>Enviar Dinero</h2>
+      
+      <!-- Formulario agregar beneficiario -->
+      <div *ngIf="showAddBeneficiaryForm" class="add-beneficiary-form">
+        <h3>Agregar Nuevo Beneficiario</h3>
+        
+        <div class="form-section">
+          <label>Banco</label>
+          <select [(ngModel)]="newBeneficiary.banco" (change)="verificarCuentaNueva()">
+            <option>InnovaBank</option>
+            <option>BBVA</option>
+            <option>Santander</option>
+            <option>Banorte</option>
+            <option>Otro</option>
+          </select>
+        </div>
+
+        <div class="form-section">
+          <label>Número de Cuenta</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newBeneficiary.numero_cuenta"
+            placeholder="Ingresa el número de cuenta"
+            maxlength="20"
+          >
+          <button class="verify-btn" (click)="verificarCuentaNueva()" *ngIf="newBeneficiary.numero_cuenta.length >= 10">
+            Verificar Cuenta
+          </button>
+        </div>
+
+        <div *ngIf="mensajeVerificacion" [class]="cuentaVerificada ? 'info-message success' : 'info-message warning'">
+          {{ mensajeVerificacion }}
+        </div>
+
+        <div class="form-section">
+          <label>Nombre del Beneficiario</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newBeneficiary.nombre"
+            placeholder="Nombre completo"
+            [disabled]="newBeneficiary.banco === 'InnovaBank' && cuentaVerificada"
+          >
+        </div>
+
+        <div class="form-section">
+          <label>Alias (¿Cómo lo identificarás?)</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newBeneficiary.alias"
+            placeholder="Ej: María - Casa"
+          >
+        </div>
+
+        <div class="form-actions">
+          <button
+            [disabled]="!newBeneficiary.nombre || !newBeneficiary.alias || !newBeneficiary.numero_cuenta || !cuentaVerificada"
+            (click)="guardarBeneficiario()">
+            Guardar Beneficiario
+          </button>
+          <button class="cancel-btn" (click)="cancelAddBeneficiary()">
+            Cancelar
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulario de transferencia -->
+      <div *ngIf="!showAddBeneficiaryForm">
+        <div class="form-section">
+          <label>Seleccionar Beneficiario</label>
+          <select [(ngModel)]="selectedBeneficiary" (change)="onBeneficiaryChange()">
+            <option [ngValue]="null">-- Seleccionar --</option>
+            <option *ngFor="let ben of beneficiaries" [ngValue]="ben">
+              {{ ben.alias || ben.nombre }} - {{ ben.numero_cuenta }}
+            </option>
+          </select>
+          <button class="add-beneficiary-btn" (click)="addBeneficiary()">+ Nuevo Beneficiario</button>
+        </div>
+
+        <div *ngIf="selectedBeneficiary" class="beneficiary-info">
+          <p><strong>Nombre:</strong> {{ selectedBeneficiary.nombre }}</p>
+          <p><strong>Cuenta:</strong> {{ selectedBeneficiary.numero_cuenta }}</p>
+          <p><strong>Banco:</strong> {{ selectedBeneficiary.banco }}</p>
+          <div *ngIf="mensajeVerificacion" [class]="cuentaVerificada ? 'info-message success' : 'info-message warning'">
+            {{ mensajeVerificacion }}
+          </div>
+        </div>
+
+        <div class="form-section">
+          <label>Cuenta de Origen</label>
+          <select [(ngModel)]="sourceAccount" (change)="onSourceAccountChange()">
+            <option *ngFor="let cuenta of cuentasUsuario" [value]="cuenta.id_cuenta">
+              {{ cuenta.descripcion_tipo }} - {{ cuenta.numero_cuenta }} - ${{ cuenta.saldo | number:'1.2-2' }}
+            </option>
+          </select>
+          <small class="available-balance">
+            Saldo disponible: ${{ availableBalance | number:'1.2-2' }}
+          </small>
+        </div>
+
+        <div class="form-section">
+          <label>Monto a Transferir (MXN)</label>
+          <input 
+            type="number" 
+            [(ngModel)]="transferAmount" 
+            placeholder="0.00"
+            (input)="validateAmount()"
+            min="0"
+            step="0.01"
+          >
+        </div>
+
+        <div class="form-section">
+          <label>Concepto (Opcional)</label>
+          <textarea 
+            [(ngModel)]="transferConcept" 
+            placeholder="Describe el motivo de la transferencia"
+            rows="3"
+            maxlength="140"
+          ></textarea>
+          <small>{{ transferConcept.length }}/140</small>
+        </div>
+
+        <div *ngIf="amountError" class="error-message">
+          ⚠️ {{ amountError }}
+        </div>
+
+        <div class="resume-section">
+          <h3>Resumen de la Operación</h3>
+          <div class="resume-item">
+            <span>Monto:</span>
+            <span>${{ transferAmount | number:'1.2-2' }}</span>
+          </div>
+          <div class="resume-item">
+            <span>Comisión:</span>
+            <span>${{ transferFee | number:'1.2-2' }}</span>
+          </div>
+          <div class="resume-item total">
+            <span>Total:</span>
+            <span>${{ (transferAmount + transferFee) | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <button 
+          class="confirm-btn" 
+          (click)="confirmTransfer()"
+          [disabled]="!canTransfer()"
+        >
+          Confirmar Transferencia
+        </button>
+        <button class="cancel-btn" (click)="goBack()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>

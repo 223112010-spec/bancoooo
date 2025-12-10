@@ -1,0 +1,124 @@
+/* Layout Principal */
+.main-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #5b9bd5; /* Azul InnovaBank */
+  padding: 20px;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+.request-card {
+  background-color: #fff;
+  width: 100%;
+  max-width: 950px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+
+/* Header */
+.card-header {
+  background-color: #f1f5f9;
+  padding: 20px 40px;
+  border-bottom: 1px solid #e0e0e0;
+}
+.logo-section { display: flex; align-items: center; gap: 15px; }
+.logo-section .icon { font-size: 2rem; }
+.titles h2 { margin: 0; color: #2e3b4e; font-size: 1.5rem; }
+.titles p { margin: 0; color: #7f8c8d; font-size: 0.9rem; }
+
+/* Cuerpo */
+.card-body { padding: 40px; display: flex; gap: 50px; }
+.form-column { flex: 1; }
+
+h3 {
+  color: #5b9bd5;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+}
+
+/* Inputs y Labels */
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; font-weight: 600; color: #555; margin-bottom: 5px; font-size: 0.9rem; }
+
+input[type="text"], input[type="email"], input[type="number"], select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: 0.3s;
+}
+
+input:focus, select:focus {
+  border-color: #5b9bd5;
+  outline: none;
+  box-shadow: 0 0 5px rgba(91, 155, 213, 0.3);
+}
+
+/* Radios Personalizados */
+.label-title { font-weight: 600; color: #555; display: block; margin-bottom: 8px; }
+.radio-row { display: flex; gap: 20px; margin-bottom: 15px; }
+
+.custom-radio {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #444;
+}
+.custom-radio input { display: none; }
+.radio-mark {
+  width: 18px; height: 18px;
+  border: 2px solid #5b9bd5;
+  border-radius: 50%;
+  margin-right: 8px;
+  display: inline-block;
+  position: relative;
+}
+/* Bolita central del radio */
+.custom-radio input:checked + .radio-mark::after {
+  content: '';
+  width: 10px; height: 10px;
+  background-color: #5b9bd5;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.mt-15 { margin-top: 15px; }
+
+/* Footer */
+.card-footer {
+  padding: 20px 40px;
+  background-color: #f8f9fa;
+  border-top: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+.btn-cancel {
+  background: transparent; border: 1px solid #ccc; color: #555;
+  padding: 10px 25px; border-radius: 6px; font-size: 1rem; cursor: pointer;
+}
+.btn-cancel:hover { background-color: #e0e0e0; }
+
+.btn-confirm {
+  background-color: #2e3b4e; color: white; border: none;
+  padding: 12px 30px; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer;
+}
+.btn-confirm:hover { background-color: #1c2533; transform: translateY(-2px); transition: 0.2s; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .card-body { flex-direction: column; gap: 20px; padding: 20px; }
+  .btn-confirm, .btn-cancel { width: 100%; }
+}

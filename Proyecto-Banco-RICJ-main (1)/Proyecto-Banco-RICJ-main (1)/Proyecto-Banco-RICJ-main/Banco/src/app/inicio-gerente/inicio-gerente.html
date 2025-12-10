@@ -1,0 +1,93 @@
+<div class="container" *ngIf="gerente && estadisticas">
+
+  <header class="header">
+    <h1>🏛️ InnovaBank</h1>
+    <div class="user-info">
+      <div class="avatar">{{ gerente.nombre.charAt(0) }}{{ gerente.apellido_paterno.charAt(0) }}</div>
+      <div class="user-details">
+        <h3>{{ gerente.nombre }} {{ gerente.apellido_paterno }}</h3>
+        <p>{{ gerente.rol }}</p>
+      </div>
+      <button class="logout-btn" (click)="logout()">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <div class="dashboard-grid">
+    <div class="stat-card">
+      <div class="stat-number">{{ estadisticas.carteraTotal }}</div>
+      <div class="stat-label">Cartera Total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ estadisticas.clientesActivos }}</div>
+      <div class="stat-label">Clientes Activos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ estadisticas.ejecutivosACargo }}</div>
+      <div class="stat-label">Ejecutivos a Cargo</div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="left-panel">
+      <div class="panel">
+        <h2>⚡ Gestión Gerencial</h2>
+        <div class="actions-grid">
+          <button class="action-btn" (click)="manageTeam()">
+            <span class="action-icon">👥</span>
+            Dirigir Empleados
+          </button>
+          <button class="action-btn" (click)="handleComplaints()">
+            <span class="action-icon">🔧</span>
+            Resolver Quejas
+          </button>
+          <button class="action-btn" (click)="approveCredits()">
+            <span class="action-icon">✅</span>
+            Aprobar Créditos
+          </button>
+          <button class="action-btn" (click)="reviewReports()">
+            <span class="action-icon">📊</span>
+            Revisar Reportes
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>📋 Decisiones Pendientes</h2>
+        <div class="approval-list">
+          <div class="approval-item urgent" *ngFor="let item of decisionesPendientes">
+            <div class="approval-info">
+              <h4>{{ item.titulo }}</h4>
+              <p>{{ item.detalle }}</p>
+              <small>{{ item.fecha }}</small>
+            </div>
+            <div class="approval-actions">
+              <button class="btn-approve" (click)="approveItem(item)">Aprobar</button>
+              <button class="btn-reject" (click)="rejectItem(item)">Rechazar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="panel">
+        <h2>👥 Equipo de Trabajo</h2>
+        <div class="team-list">
+          <div class="team-member" *ngFor="let member of equipo" (click)="viewEmployeeDetails(member)">
+            <div class="member-avatar">{{ member.iniciales }}</div>
+            <div class="member-info">
+              <h4>{{ member.nombre }}</h4>
+              <p>{{ member.rol }}</p>
+              <span class="performance" [ngClass]="member.performance.toLowerCase()">
+                {{ member.performance }}
+              </span>
+            </div>
+            <div class="member-actions">
+              <button class="btn-mini" (click)="assignTask(member, $event)">Asignar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

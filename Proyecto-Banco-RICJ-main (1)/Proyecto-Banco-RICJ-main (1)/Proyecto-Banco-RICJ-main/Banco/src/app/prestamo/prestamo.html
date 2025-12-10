@@ -1,0 +1,164 @@
+<div class="container">
+  <header class="header">
+    <h1>💰 Solicitar Préstamo</h1>
+    <button class="logout-btn" (click)="logout()">Volver</button>
+  </header>
+
+  <div class="loan-container">
+    <div class="loan-card">
+      <h2>Solicitud de Préstamo</h2>
+
+      <div class="form-section">
+        <label>Tipo de Préstamo</label>
+        <div class="loan-type-badge">
+          <span class="badge-icon">💼</span>
+          <span class="badge-text">{{ selectedLoan.name }}</span>
+        </div>
+        <small>{{ selectedLoan.description }}</small>
+      </div>
+
+      <div class="loan-info">
+        <h3>📋 Información del Préstamo</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <span>💵 Monto Máximo:</span>
+            <span class="amount">${{ selectedLoan.maxAmount | number:'1.2-2' }}</span>
+          </div>
+          <div class="info-item">
+            <span>📊 Tasa de Interés:</span>
+            <span>{{ selectedLoan.minRate }}% - {{ selectedLoan.maxRate }}% anual</span>
+          </div>
+          <div class="info-item">
+            <span>📅 Plazo:</span>
+            <span>{{ selectedLoan.minTerm }} - {{ selectedLoan.maxTerm }} meses</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label>Monto Solicitado (MXN)</label>
+        <input 
+          type="number" 
+          [(ngModel)]="loanAmount" 
+          placeholder="Ingresa el monto (mínimo $1,000)"
+          (input)="calculateLoan()"
+          min="1000"
+          [max]="selectedLoan.maxAmount"
+          step="1000"
+        >
+        <small class="available-balance">
+          Monto: $1,000 - ${{ selectedLoan.maxAmount | number:'1.2-2' }}
+        </small>
+      </div>
+
+      <div class="form-section">
+        <label>Plazo ({{ loanTerm }} meses)</label>
+        <input 
+          type="range" 
+          [(ngModel)]="loanTerm" 
+          (input)="calculateLoan()"
+          [min]="selectedLoan.minTerm"
+          [max]="selectedLoan.maxTerm"
+          step="1"
+          class="range-slider"
+        >
+        <div class="term-display">
+          <span class="term-value">{{ loanTerm }} meses</span>
+          <small class="term-range">
+            ({{ selectedLoan.minTerm }} - {{ selectedLoan.maxTerm }} meses)
+          </small>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label>Motivo del Préstamo</label>
+        <textarea 
+          [(ngModel)]="loanPurpose" 
+          placeholder="Describe el motivo de tu préstamo (mínimo 10 caracteres)"
+          rows="3"
+          maxlength="200"
+        ></textarea>
+        <small [class.error]="loanPurpose.length < 10 && loanPurpose.length > 0">
+          {{ loanPurpose.length }}/200 caracteres
+          <span *ngIf="loanPurpose.length < 10 && loanPurpose.length > 0">
+            (mínimo 10)
+          </span>
+        </small>
+      </div>
+
+      <div class="form-section">
+        <label>Cuenta para Depósito del Préstamo</label>
+        <select [(ngModel)]="destinationAccount" (change)="onDestinationAccountChange()">
+          <option *ngFor="let cuenta of cuentasDestino" [value]="cuenta.id_cuenta">
+            {{ cuenta.descripcion_tipo }} - {{ cuenta.numero_cuenta }} - Saldo: ${{ cuenta.saldo | number:'1.2-2' }}
+          </option>
+        </select>
+        <small>El monto del préstamo se depositará en esta cuenta</small>
+      </div>
+
+      <div *ngIf="amountError" class="error-message">
+        ⚠️ {{ amountError }}
+      </div>
+
+      <div *ngIf="monthlyPayment > 0 && !amountError" class="calculation-section">
+        <h3>📊 Simulación del Préstamo</h3>
+        <div class="calc-grid">
+          <div class="calc-item highlight">
+            <span>💵 Monto Solicitado:</span>
+            <span class="amount">${{ loanAmount | number:'1.2-2' }}</span>
+          </div>
+          <div class="calc-item highlight">
+            <span>📊 Tasa de Interés Anual:</span>
+            <span class="rate">{{ interestRate }}%</span>
+          </div>
+          <div class="calc-item highlight primary">
+            <span>💳 Pago Mensual:</span>
+            <span class="monthly">${{ monthlyPayment | number:'1.2-2' }}</span>
+          </div>
+          <div class="calc-item">
+            <span>📅 Plazo:</span>
+            <span>{{ loanTerm }} meses</span>
+          </div>
+          <div class="calc-item">
+            <span>💸 Total de Intereses:</span>
+            <span class="interest">${{ totalInterest | number:'1.2-2' }}</span>
+          </div>
+          <div class="calc-item total">
+            <span>💰 Total a Pagar:</span>
+            <span class="total-amount">${{ totalPayment | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <h4>ℹ️ Requisitos para solicitar préstamo:</h4>
+        <ul>
+          <li>✅ Ser mayor de 18 años</li>
+          <li>✅ Identificación oficial vigente (INE/Pasaporte)</li>
+          <li>✅ Comprobante de domicilio reciente (no mayor a 3 meses)</li>
+          <li>✅ Comprobante de ingresos</li>
+          <li>✅ Tener una cuenta activa en InnovaBank</li>
+        </ul>
+        <p><strong>⏱️ Tiempo de respuesta:</strong> 24-48 horas hábiles</p>
+        <p><strong>📧 Notificación:</strong> Recibirás la respuesta por email y SMS</p>
+      </div>
+
+      <button 
+        class="calculate-btn" 
+        (click)="calculateLoan()"
+        *ngIf="loanAmount >= 1000"
+      >
+        🔄 Recalcular Préstamo
+      </button>
+
+      <button 
+        class="confirm-btn" 
+        (click)="confirmLoan()"
+        [disabled]="!canRequestLoan()"
+      >
+        📤 Enviar Solicitud
+      </button>
+      <button class="cancel-btn" (click)="goBack()">Cancelar</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<div class="login-container">
+  
+  <div class="login-left-panel">
+    <div class="welcome-content">
+      <h1>Recuperar <br> Acceso</h1>
+      <p class="tagline">Recupera tu cuenta de InnovaBank de forma segura y rápida.</p>
+      
+      <div class="register-link-container">
+        <span>¿Ya recordaste tu clave?</span>
+        <a [routerLink]="['/login']" class="link-crear">Inicia Sesión</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right-panel">
+    <div class="login-form-wrapper">
+      
+      <div class="brand-header">
+        <div class="logo-icon">🔒</div>
+        <div class="logo-texts">
+          <h2>SEGURIDAD</h2>
+          <span>RESTABLECER CONTRASEÑA</span>
+        </div>
+      </div>
+
+      <div class="form-content">
+        
+        <div *ngIf="step === 1">
+          <p class="step-desc">Ingresa el correo asociado a tu cuenta.</p>
+          <div class="form-group">
+            <label>Correo Electrónico</label>
+            <input type="email" [(ngModel)]="email" placeholder="ejemplo@innovabank.com" />
+          </div>
+          <button (click)="requestReset()" class="btn-submit" [disabled]="isLoading">
+            {{ isLoading ? 'Enviando...' : 'Enviar Código' }}
+          </button>
+        </div>
+
+        <div *ngIf="step === 2">
+          <p class="step-desc">Ingresa el código enviado al administrador (modo prueba) para <strong>{{email}}</strong>.</p>
+          <div class="form-group">
+            <label>Código de 6 dígitos</label>
+            <input type="text" [(ngModel)]="code" placeholder="123456" maxlength="6" style="text-align: center; letter-spacing: 3px; font-weight: bold;"/>
+          </div>
+          <button (click)="verifyCode()" class="btn-submit" [disabled]="isLoading">
+            {{ isLoading ? 'Verificando...' : 'Verificar Código' }}
+          </button>
+          <p class="back-link" (click)="step=1">Corregir correo</p>
+        </div>
+
+        <div *ngIf="step === 3">
+          <p class="step-desc">Crea tu nueva contraseña.</p>
+          <div class="form-group">
+            <label>Nueva Contraseña</label>
+            <input type="password" [(ngModel)]="newPassword" placeholder="Nueva contraseña" />
+          </div>
+          <div class="form-group">
+            <label>Confirmar</label>
+            <input type="password" [(ngModel)]="confirmPassword" placeholder="Repite la contraseña" />
+          </div>
+          <button (click)="resetPassword()" class="btn-submit" [disabled]="isLoading">
+            {{ isLoading ? 'Guardando...' : 'Cambiar Contraseña' }}
+          </button>
+        </div>
+
+        <div class="error-box" *ngIf="errorMessage">{{ errorMessage }}</div>
+        <div class="success-box" *ngIf="successMessage && !errorMessage">{{ successMessage }}</div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

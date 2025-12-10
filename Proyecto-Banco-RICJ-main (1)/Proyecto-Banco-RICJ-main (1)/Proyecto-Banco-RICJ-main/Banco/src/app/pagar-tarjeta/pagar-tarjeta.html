@@ -1,0 +1,144 @@
+<div class="container">
+  <header class="header">
+    <h1>🧾 Pagar Tarjeta</h1>
+    <button class="logout-btn" (click)="logout()">Volver</button>
+  </header>
+
+  <div class="payment-container">
+    <div class="payment-card">
+      <h2>Pago de Tarjeta de Crédito</h2>
+      
+      <div class="form-section">
+        <label>Seleccionar Tarjeta</label>
+        <select [(ngModel)]="selectedCard" (change)="onCardChange()">
+          <option [ngValue]="null">-- Seleccionar --</option>
+          <option *ngFor="let card of creditCards" [ngValue]="card">
+            InnovaBank - ****{{ card.lastDigits }} - Deuda: ${{ card.currentDebt | number:'1.2-2' }}
+          </option>
+        </select>
+      </div>
+
+      <div *ngIf="selectedCard" class="card-info">
+        <div class="info-item">
+          <span>Deuda Actual:</span>
+          <span class="amount">${{ selectedCard.currentDebt | number:'1.2-2' }}</span>
+        </div>
+        <div class="info-item">
+          <span>Pago Mínimo (5%):</span>
+          <span class="minimum">${{ selectedCard.minimumPayment | number:'1.2-2' }}</span>
+        </div>
+        <div class="info-item">
+          <span>Fecha de Vencimiento:</span>
+          <span>{{ selectedCard.dueDate }}</span>
+        </div>
+        <div class="info-item">
+          <span>Límite de Crédito:</span>
+          <span>${{ selectedCard.limite_credito | number:'1.2-2' }}</span>
+        </div>
+        <div class="info-item">
+          <span>Crédito Disponible:</span>
+          <span>${{ (selectedCard.limite_credito - selectedCard.currentDebt) | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label>Tipo de Pago</label>
+        <div class="payment-type-options">
+          <label class="radio-option">
+            <input 
+              type="radio" 
+              name="paymentType" 
+              value="partial" 
+              [(ngModel)]="paymentType"
+              (change)="onPaymentTypeChange()"
+            >
+            <span>Pago Parcial</span>
+          </label>
+          <label class="radio-option">
+            <input 
+              type="radio" 
+              name="paymentType" 
+              value="total" 
+              [(ngModel)]="paymentType"
+              (change)="onPaymentTypeChange()"
+            >
+            <span>Pago Total</span>
+          </label>
+        </div>
+      </div>
+
+      <div *ngIf="paymentType === 'partial'" class="form-section">
+        <label>Monto a Pagar (MXN)</label>
+        <input 
+          type="number" 
+          [(ngModel)]="paymentAmount" 
+          placeholder="0.00"
+          (input)="validateAmount()"
+          min="0"
+          step="0.01"
+        >
+        <small class="available-balance">
+          Pago mínimo: ${{ selectedCard?.minimumPayment | number:'1.2-2' }}
+        </small>
+      </div>
+
+      <div *ngIf="paymentType === 'total'" class="form-section">
+        <label>Monto a Pagar (MXN)</label>
+        <input 
+          type="number" 
+          [(ngModel)]="paymentAmount" 
+          disabled
+          class="disabled-input"
+        >
+        <small class="available-balance">
+          Se pagará la deuda total de ${{ selectedCard?.currentDebt | number:'1.2-2' }}
+        </small>
+      </div>
+
+      <div class="form-section">
+        <label>Cuenta de Origen</label>
+        <select [(ngModel)]="sourceAccount" (change)="onSourceAccountChange()">
+          <option *ngFor="let cuenta of cuentasOrigen" [value]="cuenta.id_cuenta">
+            {{ cuenta.descripcion_tipo }} - {{ cuenta.numero_cuenta }} - ${{ cuenta.saldo | number:'1.2-2' }}
+          </option>
+        </select>
+        <small class="available-balance">
+          Saldo disponible: ${{ availableBalance | number:'1.2-2' }}
+        </small>
+      </div>
+
+      <div *ngIf="amountError" class="error-message">
+        ⚠️ {{ amountError }}
+      </div>
+
+      <div class="resume-section">
+        <h3>Resumen del Pago</h3>
+        <div class="resume-item">
+          <span>Monto a Pagar:</span>
+          <span>${{ paymentAmount | number:'1.2-2' }}</span>
+        </div>
+        <div class="resume-item">
+          <span>Comisión:</span>
+          <span>${{ paymentFee | number:'1.2-2' }}</span>
+        </div>
+        <div class="resume-item total">
+          <span>Total:</span>
+          <span>${{ (paymentAmount + paymentFee) | number:'1.2-2' }}</span>
+        </div>
+        <div class="resume-item" *ngIf="selectedCard && paymentAmount > 0">
+          <span>Deuda Restante:</span>
+          <span>${{ (selectedCard.currentDebt - paymentAmount) | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <button 
+        class="confirm-btn" 
+        (click)="confirmPayment()"
+        [disabled]="!canPay()"
+      >
+        Confirmar Pago
+      </button>
+      <button class="cancel-btn" (click)="goBack()">Cancelar</button>
+    </div>
+  </div>
+</div>

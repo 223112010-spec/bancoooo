@@ -1,0 +1,36 @@
+{
+  "name": "proyecto-banco-ricj",
+  "version": "1.0.0",
+  "description": "1. **Crear una nueva rama (sin cambiar a ella)**\r    git branch <nombre-de-la-rama>",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/223111Char/Proyecto-Banco-RICJ.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/223111Char/Proyecto-Banco-RICJ/issues"
+  },
+  "homepage": "https://github.com/223111Char/Proyecto-Banco-RICJ#readme",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "dayjs": "^1.11.19",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "jspdf": "^3.0.3",
+    "mysql2": "^3.15.1",
+    "nodemailer": "^7.0.10",
+    "pdfkit": "^0.17.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.2"
+  }
+}

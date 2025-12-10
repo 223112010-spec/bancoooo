@@ -1,0 +1,198 @@
+<div class="container">
+  <header class="header">
+    <h1>🧾 Pago de Servicios</h1>
+    <button class="logout-btn" (click)="logout()">Volver</button>
+  </header>
+
+  <div class="services-container">
+    <div class="services-card">
+      <h2>Pagar Servicios</h2>
+
+      <div class="toggle-section">
+        <button 
+          class="toggle-btn" 
+          [class.active]="!useSavedService"
+          (click)="toggleSavedService()"
+        >
+          🆕 Nuevo Servicio
+        </button>
+        <button 
+          class="toggle-btn" 
+          [class.active]="useSavedService"
+          (click)="toggleSavedService()"
+        >
+          💾 Servicios Guardados ({{ savedServices.length }})
+        </button>
+      </div>
+
+      <!-- Servicios Guardados -->
+      <div *ngIf="useSavedService">
+        <div class="form-section">
+          <label>Seleccionar Servicio Guardado</label>
+          <select [(ngModel)]="selectedSavedService" (change)="onSavedServiceChange()">
+            <option [ngValue]="null">-- Seleccionar --</option>
+            <option *ngFor="let saved of savedServices" [ngValue]="saved">
+              {{ saved.nickname }} - {{ saved.serviceName }}
+            </option>
+          </select>
+        </div>
+
+        <div *ngIf="selectedSavedService" class="saved-service-info">
+          <div class="info-item">
+            <span>Servicio:</span>
+            <span>{{ selectedSavedService.serviceName }}</span>
+          </div>
+          <div class="info-item">
+            <span>Identificador:</span>
+            <span>{{ selectedSavedService.nickname }}</span>
+          </div>
+          <div class="info-item">
+            <span>Número de Cuenta:</span>
+            <span>{{ selectedSavedService.accountNumber }}</span>
+          </div>
+        </div>
+
+        <div class="info-message" *ngIf="savedServices.length === 0">
+          <p>📝 No tienes servicios guardados aún.</p>
+          <p>Usa "Nuevo Servicio" y guarda tus servicios frecuentes para pagos más rápidos.</p>
+        </div>
+      </div>
+
+      <!-- Nuevo Servicio -->
+      <div *ngIf="!useSavedService">
+        <div class="form-section">
+          <label>Seleccionar Servicio</label>
+          <select [(ngModel)]="selectedService" (change)="onServiceChange()">
+            <option [ngValue]="null">-- Seleccionar --</option>
+            <optgroup label="⚡ Servicios Básicos">
+              <option *ngFor="let service of services | slice:0:4" [ngValue]="service">
+                {{ service.icon }} {{ service.name }}
+              </option>
+            </optgroup>
+            <optgroup label="📡 Internet y TV">
+              <option *ngFor="let service of services | slice:4:8" [ngValue]="service">
+                {{ service.icon }} {{ service.name }}
+              </option>
+            </optgroup>
+            <optgroup label="📱 Telefonía">
+              <option *ngFor="let service of services | slice:8:12" [ngValue]="service">
+                {{ service.icon }} {{ service.name }}
+              </option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div *ngIf="selectedService" class="form-section">
+          <label>Número de Cuenta / Referencia</label>
+          <input 
+            type="text" 
+            [(ngModel)]="serviceAccountNumber" 
+            placeholder="Ingresa tu número de cliente o referencia"
+            maxlength="20"
+          >
+          <button class="save-service-btn" (click)="saveService()" *ngIf="serviceAccountNumber">
+            💾 Guardar este servicio para futuros pagos
+          </button>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label>Monto a Pagar (MXN)</label>
+        <input 
+          type="number" 
+          [(ngModel)]="paymentAmount" 
+          placeholder="0.00"
+          (input)="validateAmount()"
+          min="0"
+          step="0.01"
+          max="50000"
+        >
+        <small class="available-balance">
+          Monto máximo por servicio: $50,000.00
+        </small>
+      </div>
+
+      <div class="form-section">
+        <label>Referencia / Concepto (Opcional)</label>
+        <input 
+          type="text" 
+          [(ngModel)]="reference" 
+          placeholder="Ej: Pago de noviembre 2024"
+          maxlength="50"
+        >
+        <small>Ayuda a identificar este pago en tu historial</small>
+      </div>
+
+      <div class="form-section">
+        <label>Cuenta de Origen</label>
+        <select [(ngModel)]="sourceAccount" (change)="onSourceAccountChange()">
+          <option *ngFor="let cuenta of cuentasOrigen" [value]="cuenta.id_cuenta">
+            {{ cuenta.descripcion_tipo }} - {{ cuenta.numero_cuenta }} - ${{ cuenta.saldo | number:'1.2-2' }}
+          </option>
+        </select>
+        <small class="available-balance">
+          Saldo disponible: ${{ availableBalance | number:'1.2-2' }}
+        </small>
+      </div>
+
+      <div *ngIf="amountError" class="error-message">
+        ⚠️ {{ amountError }}
+      </div>
+
+      <div class="info-box">
+        <h4>ℹ️ Servicios disponibles:</h4>
+        <div class="services-grid">
+          <div class="service-category">
+            <strong>⚡ Básicos</strong>
+            <ul>
+              <li>CFE (Luz)</li>
+              <li>SAPAC (Agua)</li>
+              <li>Gas Natural</li>
+            </ul>
+          </div>
+          <div class="service-category">
+            <strong>📡 Internet/TV</strong>
+            <ul>
+              <li>Telmex, Izzi</li>
+              <li>Totalplay, Megacable</li>
+              <li>Sky</li>
+            </ul>
+          </div>
+          <div class="service-category">
+            <strong>📱 Telefonía</strong>
+            <ul>
+              <li>Telcel, Movistar</li>
+              <li>AT&T, Unefon</li>
+            </ul>
+          </div>
+        </div>
+        <p><small>💡 Comisión por pago de servicios: $5.00</small></p>
+      </div>
+
+      <div class="resume-section">
+        <h3>Resumen del Pago</h3>
+        <div class="resume-item">
+          <span>Monto del Servicio:</span>
+          <span>${{ paymentAmount | number:'1.2-2' }}</span>
+        </div>
+        <div class="resume-item">
+          <span>Comisión:</span>
+          <span>${{ paymentFee | number:'1.2-2' }}</span>
+        </div>
+        <div class="resume-item total">
+          <span>Total a Pagar:</span>
+          <span>${{ (paymentAmount + paymentFee) | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <button 
+        class="confirm-btn" 
+        (click)="confirmPayment()"
+        [disabled]="!canPay()"
+      >
+        Confirmar Pago
+      </button>
+      <button class="cancel-btn" (click)="goBack()">Cancelar</button>
+    </div>
+  </div>
+</div>

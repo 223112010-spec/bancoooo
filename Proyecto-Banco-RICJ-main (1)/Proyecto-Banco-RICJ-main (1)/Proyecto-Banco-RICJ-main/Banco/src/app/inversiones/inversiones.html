@@ -1,0 +1,201 @@
+<div class="container">
+  <header class="header">
+    <h1>📈 Inversiones</h1>
+    <button class="logout-btn" (click)="logout()">Volver</button>
+  </header>
+
+  <div class="investments-container">
+    <div class="investments-card">
+      <h2>Productos de Inversión</h2>
+
+      <div class="investments-grid">
+        <div 
+          *ngFor="let investment of investmentOptions" 
+          class="investment-option"
+          [class.selected]="selectedInvestment?.id === investment.id"
+          (click)="selectedInvestment = investment; onInvestmentChange()"
+        >
+          <div class="investment-icon">{{ investment.icon }}</div>
+          <h3>{{ investment.name }}</h3>
+          <p class="investment-type">{{ investment.type }}</p>
+          <div class="investment-details">
+            <div class="detail-item">
+              <span class="label">Rendimiento:</span>
+              <span class="value return">{{ investment.expectedReturn }}% anual</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Plazo:</span>
+              <span class="value">{{ investment.term }} meses</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Mínimo:</span>
+              <span class="value">${{ investment.minAmount | number:'1.0-0' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Riesgo:</span>
+              <span class="value risk" [style.color]="getRiskColor(investment.risk)">
+                {{ investment.risk }}
+              </span>
+            </div>
+          </div>
+          <p class="investment-description">{{ investment.description }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="selectedInvestment" class="investment-form">
+        <h3>💼 Detalles de la Inversión</h3>
+
+        <div class="selected-investment-info">
+          <div class="info-header">
+            <span class="icon">{{ selectedInvestment.icon }}</span>
+            <div>
+              <h4>{{ selectedInvestment.name }}</h4>
+              <p>{{ selectedInvestment.description }}</p>
+            </div>
+          </div>
+          <div class="info-stats">
+            <div class="stat">
+              <span class="stat-label">Tipo</span>
+              <span class="stat-value">{{ selectedInvestment.type }}</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Rendimiento</span>
+              <span class="stat-value highlight">{{ selectedInvestment.expectedReturn }}%</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Plazo</span>
+              <span class="stat-value">{{ selectedInvestment.term }} meses</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Riesgo</span>
+              <span class="stat-value" [style.color]="getRiskColor(selectedInvestment.risk)">
+                {{ selectedInvestment.risk }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <label>Monto a Invertir (MXN)</label>
+          <input 
+            type="number" 
+            [(ngModel)]="investmentAmount" 
+            placeholder="Ingresa el monto"
+            (input)="validateAmount()"
+            [min]="selectedInvestment.minAmount"
+            step="1000"
+          >
+          <small class="available-balance">
+            Mínimo: ${{ selectedInvestment.minAmount | number:'1.2-2' }}
+          </small>
+        </div>
+
+        <div class="form-section">
+          <label>Plazo de Inversión ({{ investmentTerm }} meses)</label>
+          <input 
+            type="range" 
+            [(ngModel)]="investmentTerm" 
+            (input)="calculateReturns()"
+            min="1"
+            [max]="selectedInvestment.term * 2"
+            step="1"
+            class="range-slider"
+          >
+          <div class="term-display">
+            <span class="term-value">{{ investmentTerm }} meses</span>
+            <small>Puedes ajustar el plazo según tus necesidades</small>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <label>Cuenta de Origen</label>
+          <select [(ngModel)]="sourceAccount" (change)="onSourceAccountChange()">
+            <option *ngFor="let cuenta of cuentasOrigen" [value]="cuenta.id_cuenta">
+              {{ cuenta.descripcion_tipo }} - {{ cuenta.numero_cuenta }} - ${{ cuenta.saldo | number:'1.2-2' }}
+            </option>
+          </select>
+          <small class="available-balance">
+            Saldo disponible: ${{ availableBalance | number:'1.2-2' }}
+          </small>
+        </div>
+
+        <div *ngIf="amountError" class="error-message">
+          ⚠️ {{ amountError }}
+        </div>
+
+        <div *ngIf="investmentAmount >= selectedInvestment.minAmount && !amountError" class="returns-section">
+          <h3>📊 Proyección de Rendimientos</h3>
+          <div class="returns-grid">
+            <div class="return-item">
+              <span class="return-label">💰 Monto Invertido:</span>
+              <span class="return-value">${{ investmentAmount | number:'1.2-2' }}</span>
+            </div>
+            <div class="return-item">
+              <span class="return-label">📈 Rendimiento Anual:</span>
+              <span class="return-value highlight">{{ selectedInvestment.expectedReturn }}%</span>
+            </div>
+            <div class="return-item">
+              <span class="return-label">📅 Plazo:</span>
+              <span class="return-value">{{ investmentTerm }} meses</span>
+            </div>
+            <div class="return-item success">
+              <span class="return-label">💵 Ganancia Estimada:</span>
+              <span class="return-value">${{ expectedEarnings | number:'1.2-2' }}</span>
+            </div>
+            <div class="return-item total">
+              <span class="return-label">💎 Total al Vencimiento:</span>
+              <span class="return-value">${{ totalReturn | number:'1.2-2' }}</span>
+            </div>
+          </div>
+
+          <div class="return-chart">
+            <div class="chart-bar">
+              <div class="bar-section principal" [style.width.%]="(investmentAmount / totalReturn) * 100">
+                <span>Capital</span>
+              </div>
+              <div class="bar-section earnings" [style.width.%]="(expectedEarnings / totalReturn) * 100">
+                <span>Ganancia</span>
+              </div>
+            </div>
+            <div class="chart-labels">
+              <span class="label-item">
+                <span class="color-box principal"></span>
+                Capital: ${{ investmentAmount | number:'1.2-2' }}
+              </span>
+              <span class="label-item">
+                <span class="color-box earnings"></span>
+                Ganancia: ${{ expectedEarnings | number:'1.2-2' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>ℹ️ Información importante:</h4>
+          <ul>
+            <li>✅ Los rendimientos mostrados son estimados y pueden variar</li>
+            <li>✅ Tu inversión está protegida por el IPAB hasta $400,000 UDIs</li>
+            <li>✅ Puedes consultar el estado de tu inversión en cualquier momento</li>
+            <li>⚠️ Los retiros anticipados pueden generar penalizaciones</li>
+            <li>📧 Recibirás estados de cuenta mensuales por correo</li>
+          </ul>
+          <p class="risk-disclaimer">
+            <strong>⚠️ Advertencia de riesgo:</strong> 
+            {{ selectedInvestment.risk === 'Alto' || selectedInvestment.risk === 'Medio' 
+              ? 'Las inversiones en renta variable pueden perder valor. Tu capital está en riesgo.'
+              : 'Inversión de bajo riesgo con capital protegido.' }}
+          </p>
+        </div>
+
+        <button 
+          class="confirm-btn" 
+          (click)="confirmInvestment()"
+          [disabled]="!canInvest()"
+        >
+          💰 Confirmar Inversión
+        </button>
+        <button class="cancel-btn" (click)="goBack()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>

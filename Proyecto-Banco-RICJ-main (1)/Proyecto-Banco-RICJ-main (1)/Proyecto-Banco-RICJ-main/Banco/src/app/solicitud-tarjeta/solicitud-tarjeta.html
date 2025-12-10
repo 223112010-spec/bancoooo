@@ -1,0 +1,96 @@
+<div class="main-container">
+  <div class="request-card">
+    
+    <div class="card-header">
+      <div class="logo-section">
+        <span class="icon">💳</span>
+        <div class="titles">
+          <h2>Solicitud de Tarjeta</h2>
+          <p>InnovaBank - Formulario de Solicitud</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      
+      <div class="form-column">
+        <h3>👤 Datos Personales</h3>
+        
+        <div class="form-group">
+          <label for="nombre">Nombre Completo:</label>
+          <input type="text" id="nombre" [(ngModel)]="solicitudModel.nombre" placeholder="Nombre completo">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Correo Electrónico:</label>
+          <input type="email" id="email" [(ngModel)]="solicitudModel.email" placeholder="tucorreo@ejemplo.com">
+        </div>
+
+        <div class="form-group">
+          <label for="telefono">Teléfono:</label>
+          <input type="text" id="telefono" [(ngModel)]="solicitudModel.telefono" placeholder="55 1234 5678">
+        </div>
+
+        <div class="form-group">
+          <label for="id">Número de Identificación:</label>
+          <input type="text" id="id" [(ngModel)]="solicitudModel.numeroId" placeholder="ID Oficial">
+        </div>
+
+        <div class="form-group">
+          <label for="curp">CURP:</label>
+          <input type="text" id="curp" [(ngModel)]="solicitudModel.curp" placeholder="Clave Única de Registro">
+        </div>
+      </div>
+
+      <div class="form-column highlight-column">
+        <h3>⚙️ Información Financiera</h3>
+        
+        <label class="label-title">Tipo de Tarjeta:</label>
+        <div class="radio-row">
+          <label class="custom-radio">
+            <input type="radio" name="tipo" value="Credito" [(ngModel)]="solicitudModel.tipoTarjeta">
+            <span class="radio-mark"></span> Crédito
+          </label>
+          <label class="custom-radio">
+            <input type="radio" name="tipo" value="Debito" [(ngModel)]="solicitudModel.tipoTarjeta">
+            <span class="radio-mark"></span> Débito
+          </label>
+        </div>
+
+        <div class="form-group mt-15">
+          <label for="ingresos">Ingresos Mensuales ($):</label>
+          <input type="number" id="ingresos" [(ngModel)]="solicitudModel.ingresosMensuales" placeholder="Ej: 15000">
+        </div>
+
+        <label class="label-title mt-15">¿Tienes Historial Crediticio?</label>
+        <div class="radio-row">
+          <label class="custom-radio">
+            <input type="radio" name="historial" value="Si" [(ngModel)]="solicitudModel.historialCrediticio">
+            <span class="radio-mark"></span> Sí
+          </label>
+          <label class="custom-radio">
+            <input type="radio" name="historial" value="No" [(ngModel)]="solicitudModel.historialCrediticio">
+            <span class="radio-mark"></span> No
+          </label>
+        </div>
+
+        <div class="form-group mt-15">
+          <label for="tipo-cuenta">Tipo de Cuenta Preferida:</label>
+          <select id="tipo-cuenta" class="form-select" [(ngModel)]="solicitudModel.tipoCuenta">
+            <option value="">Seleccione una opción</option>
+            <option value="Ahorro">Ahorro</option>
+            <option value="Corriente">Corriente</option>
+            <option value="Inversion">Inversión</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <button class="btn-cancel" (click)="onCancelar()">Cancelar</button>
+      <button class="btn-confirm" (click)="onContinuar()">Enviar Solicitud</button>
+    </div>
+
+  </div>
+</div>

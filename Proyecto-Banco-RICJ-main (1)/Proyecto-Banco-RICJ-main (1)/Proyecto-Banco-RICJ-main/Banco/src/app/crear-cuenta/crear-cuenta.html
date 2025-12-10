@@ -1,0 +1,145 @@
+<div class="container">
+    <div class="header">
+        <h1>
+            <div class="icon-placeholder">👤</div>
+            Crear cuenta
+            <div class="icon-placeholder">👤</div>
+        </h1>
+    </div>
+
+    <form (ngSubmit)="onSubmit(form)" #form="ngForm">
+        <div class="form-group">
+            <label for="nombre">
+                <div class="label-icon">👤</div>
+                Nombre(s)
+            </label>
+            <input type="text" id="nombre" placeholder="Ingresa tu(s) nombre(s)"
+                   name="nombre" [(ngModel)]="cuentaModel.nombre" required>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="apellidoPaterno">
+                    <div class="label-icon">👤</div>
+                    Apellido Paterno
+                </label>
+                <input type="text" id="apellidoPaterno" placeholder="Apellido paterno"
+                       name="apellidoPaterno" [(ngModel)]="cuentaModel.apellidoPaterno" required>
+            </div>
+             <div class="form-group">
+                <label for="apellidoMaterno">
+                    <div class="label-icon">👤</div>
+                    Apellido Materno (Opcional)
+                </label>
+                <input type="text" id="apellidoMaterno" placeholder="Apellido materno"
+                       name="apellidoMaterno" [(ngModel)]="cuentaModel.apellidoMaterno">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="telefono">
+                    <div class="label-icon">📞</div>
+                    Teléfono
+                </label>
+                <input type="tel" id="telefono" placeholder="Número de teléfono"
+                       name="telefono" [(ngModel)]="cuentaModel.telefono" required>
+            </div>
+            <div class="form-group">
+                <label for="email">
+                    <div class="label-icon">✉️</div>
+                    Correo
+                </label>
+                <input type="email" id="email" placeholder="Correo electrónico"
+                       name="email" [(ngModel)]="cuentaModel.email" required email>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="fechaNacimiento">
+                <div class="label-icon">📅</div>
+                Fecha de nacimiento
+            </label>
+            <input type="date" id="fechaNacimiento"
+                   name="fechaNacimiento" [(ngModel)]="cuentaModel.fechaNacimiento" required>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="password">
+                    <div class="label-icon">🔒</div>
+                    Contraseña
+                </label>
+                <input type="password" id="password" placeholder="Crea una contraseña"
+                       name="password" [(ngModel)]="cuentaModel.password" required minlength="6">
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">
+                    <div class="label-icon">🔒</div>
+                    Confirmar Contraseña
+                </label>
+                <input type="password" id="confirmPassword" placeholder="Confirma tu contraseña"
+                       name="confirmPassword" [(ngModel)]="cuentaModel.confirmPassword" required>
+            </div>
+        </div>
+
+        <div class="upload-section">
+            <div class="upload-title">
+                <div class="label-icon">📄</div>
+                Subir documentos:
+            </div>
+            
+            <div class="upload-item">
+                <div class="upload-label">
+                    <div class="label-icon">🆔</div>
+                    INE
+                </div>
+                <div class="upload-controls">
+                    <button type="button" class="upload-btn" (click)="onUploadClick($event)">Subir</button>
+                </div>
+            </div>
+            
+            <div class="upload-item">
+                <div class="upload-label">
+                    <div class="label-icon">🏠</div>
+                    Comprobante de domicilio
+                </div>
+                <div class="upload-controls">
+                    <button type="button" class="upload-btn" (click)="onUploadClick($event)">Subir</button>
+                </div>
+            </div>
+            
+            <div class="upload-item">
+                <div class="upload-label">
+                    <div class="label-icon">📷</div>
+                    Foto
+                </div>
+                <div class="upload-controls">
+                    <button type="button" class="upload-btn" (click)="onUploadClick($event)">Subir</button>
+                </div>
+            </div>
+            
+            <div class="upload-item">
+                <div class="upload-label">
+                    <div class="label-icon">📋</div>
+                    CURP
+                </div>
+                <div class="upload-controls">
+                    <button type="button" class="upload-btn" (click)="onUploadClick($event)">Subir</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="terms-section" style="margin-top: 20px;">
+          <input 
+            type="checkbox" 
+            id="terms" 
+            name="aceptaTerminos"
+            [(ngModel)]="aceptaTerminos" 
+            [disabled]="true"
+            style="pointer-events: none;">
+          <label for="terms" style="cursor: default; font-weight: 500;">
+            He leído y acepto los
+            <span class="link-terminos" (click)="abrirTerminos()" style="color: #4a90e2; cursor: pointer;">Términos y Condiciones</span>
+          </label>
+        </div>
+        
+        <button type="submit" class="submit-btn" [disabled]="!form.valid || !aceptaTerminos">ENVIAR</button>
+    </form>
+</div>

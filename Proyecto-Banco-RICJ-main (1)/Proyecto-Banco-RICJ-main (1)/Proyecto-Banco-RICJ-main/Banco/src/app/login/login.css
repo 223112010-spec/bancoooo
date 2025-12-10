@@ -1,0 +1,238 @@
+/* Configuración base para pantalla completa */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+}
+
+.login-container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background-color: #5b9bd5; /* Color de fondo de seguridad */
+}
+
+/* --- PANEL IZQUIERDO (Tu Azul InnovaBank) --- */
+.login-left-panel {
+  flex: 1.2; /* Ocupa el 55% aprox del ancho */
+  background-color: #5b9bd5; /* <--- TU AZUL EXACTO */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 8%; /* Espacio desde el borde izquierdo */
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-content {
+  color: #fff;
+  max-width: 500px;
+}
+
+.welcome-content h1 {
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.tagline {
+  font-size: 1.2rem;
+  font-weight: 300;
+  opacity: 0.95;
+  margin-bottom: 40px;
+  line-height: 1.5;
+}
+
+.register-link-container {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.link-crear {
+  color: #e1f5fe; /* Azul muy pálido para el link */
+  text-decoration: none;
+  font-weight: 700;
+  margin-left: 5px;
+  border-bottom: 2px solid transparent;
+  transition: 0.3s;
+}
+
+.link-crear:hover {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+
+/* --- PANEL DERECHO (Formulario con Diagonal) --- */
+.login-right-panel {
+  flex: 1; /* Ocupa el 45% aprox */
+  
+  /* Usamos un tono un poco más oscuro/profundo para que se note el corte */
+  background-color: #4a80b0; 
+  /* Si pusiera el mismo #5b9bd5 aquí, no se vería la línea diagonal */
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  
+  /* LA MAGIA: El corte diagonal */
+  clip-path: polygon(12vh 0, 100% 0, 100% 100%, 0% 100%);
+  margin-left: -80px; /* Se monta sobre el panel izquierdo */
+  z-index: 2;
+  box-shadow: -10px 0 20px rgba(0,0,0,0.2); /* Sombra sutil simulada */
+}
+
+.login-form-wrapper {
+  width: 100%;
+  max-width: 380px;
+  padding: 40px;
+  /* Empujamos el contenido un poco a la derecha para alejarnos del corte */
+  padding-left: 80px; 
+}
+
+/* Header del Logo */
+.brand-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 40px;
+  color: #fff;
+}
+
+.logo-icon {
+  font-size: 2.5rem;
+  margin-right: 15px;
+  background: rgba(255,255,255,0.15);
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+
+.logo-texts h2 { margin: 0; font-size: 1.6rem; letter-spacing: 1px; }
+.logo-texts span { font-size: 0.7rem; opacity: 0.8; letter-spacing: 2px; text-transform: uppercase; display: block;}
+
+/* Inputs (Estilo Transparente / Glass) */
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-group label {
+  display: block;
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 14px 15px;
+  background: rgba(255, 255, 255, 0.1); /* Fondo transparente */
+  border: 1px solid rgba(255, 255, 255, 0.4); /* Borde blanco sutil */
+  border-radius: 4px;
+  color: #fff;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.form-group input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.form-group input:focus {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+/* Opciones (Recordarme / Olvidé contraseña) */
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  font-size: 0.85rem;
+  margin-bottom: 30px;
+}
+
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.checkbox-container input { margin-right: 8px; cursor: pointer; transform: scale(1.1); }
+
+.forgot-link {
+  color: #b3e5fc;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.forgot-link:hover { color: #fff; text-decoration: underline; }
+
+/* Botón (Blanco / Gris claro) */
+.btn-submit {
+  width: 100%;
+  padding: 15px;
+  background-color: #e0e0e0; /* Gris muy claro */
+  color: #333;
+  border: none;
+  border-radius: 4px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+}
+
+.btn-submit:hover {
+  background-color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+/* Caja de Error */
+.error-box {
+  background: rgba(255, 235, 238, 0.9);
+  color: #c62828;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  text-align: center;
+  font-weight: 500;
+  border-left: 4px solid #c62828;
+}
+
+/* RESPONSIVE (Móvil) */
+@media (max-width: 768px) {
+  .login-container {
+    flex-direction: column;
+    background-color: #4a80b0; /* Color del formulario en móvil */
+  }
+
+  .login-left-panel {
+    flex: 0;
+    padding: 30px 20px;
+    align-items: center;
+    text-align: center;
+    background-color: #5b9bd5;
+  }
+  
+  .welcome-content h1 { font-size: 2rem; margin-bottom: 10px; }
+  .tagline { display: none; } /* Ocultamos texto largo en móvil */
+  
+  .login-right-panel {
+    flex: 1;
+    clip-path: none; /* Quitamos diagonal */
+    margin-left: 0;
+    width: 100%;
+    align-items: flex-start;
+  }
+  
+  .login-form-wrapper {
+    padding: 30px;
+    padding-left: 30px; /* Reset padding */
+  }
+}
